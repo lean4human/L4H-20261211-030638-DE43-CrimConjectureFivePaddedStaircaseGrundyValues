@@ -1,0 +1,119 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For every integer $n\\ge 1$, let $PS_n$ be the padded staircase of order $n$. Conjecture 5 gives the following formula for its normal-play Sprague–Grundy value.",
+      "id": "positive-order-scope",
+      "lean_fragment": "∀ n : ℕ, 1 ≤ n →\n    crimPaddedGrundy (crimPaddedStaircase n) =",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The padded staircase $PS_n=[n,n,n-1,\\ldots,1]$ is obtained by repeating the longest row of the staircase of order $n$. The boundary case $PS_1=[1,1]$ is included, as in the proof of Proposition 15.",
+      "id": "padded-staircase-definition",
+      "lean_fragment": "private def crimPaddedStaircase (n : ℕ) : crimPaddedPosition :=\n  n :: (List.range n).map (fun i => n - i)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In CRIM (Column-Row Impartial Merge), a move deletes any one row or column of the partition’s Young diagram and closes the gap. To delete a column, conjugate the partition, delete the corresponding row, and conjugate again.",
+      "id": "legal-crim-moves",
+      "lean_fragment": "private def crimPaddedRowMoves (p : crimPaddedPosition) : List crimPaddedPosition :=\n  List.rec [] (fun n tail rest => (if n = 0 then [] else [tail]) ++ rest.map (n :: ·)) p\n\n/-- Number of cells in column j, with columns numbered from zero. -/\nprivate def crimPaddedHeight (p : crimPaddedPosition) : ℕ → ℕ :=\n  List.rec (fun _ => 0) (fun n _ rest j => (if j < n then 1 else 0) + rest j) p\n\n/-- Conjugation lists the positive column heights in increasing column order. -/\nprivate def crimPaddedConjugate (p : crimPaddedPosition) : crimPaddedPosition :=\n  ((List.range p.sum).map (crimPaddedHeight p)).filter (· != 0)\n\n/-- Row deletion and column deletion by conjugating before and after a row deletion. -/\nprivate def crimPaddedMoves (p : crimPaddedPosition) : List crimPaddedPosition :=\n  crimPaddedRowMoves p ++ (crimPaddedRowMoves (crimPaddedConjugate p)).map crimPaddedConjugate",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In normal play the empty position has Sprague–Grundy value $0$. At each position the value is the least nonnegative integer absent from the set of Sprague–Grundy values of its legal followers.",
+      "id": "normal-play-mex",
+      "lean_fragment": "private def crimPaddedMoveDecreases (p q : crimPaddedPosition) (h : q ∈ crimPaddedMoves p) : q.sum < p.sum := by\n  simp only [crimPaddedMoves, List.mem_append, List.mem_map] at h\n  rcases h with h | ⟨s, hs, rfl⟩\n  · exact crimPaddedRowDecreases p q h\n  · simpa [crimPaddedConjugateSum] using crimPaddedRowDecreases (crimPaddedConjugate p) s hs\n\nprivate def crimPaddedMissingNonempty (s : Finset ℕ) :\n    (Finset.range (s.card + 1) \\ s).Nonempty := by\n  apply Finset.sdiff_nonempty.mpr\n  intro h\n  have := Finset.card_le_card h\n  simp only [Finset.card_range] at this\n  omega\n\n/-- Least natural number absent from a finite set, using Mathlib finite minima. -/\nprivate def crimPaddedMex (s : Finset ℕ) : ℕ :=\n  (Finset.range (s.card + 1) \\ s).min' (crimPaddedMissingNonempty s)\n\n/-- Sprague–Grundy evaluation by well-founded recursion on the total cell count. -/\nprivate def crimPaddedGrundy : crimPaddedPosition → ℕ :=\n  (measure List.sum).wf.fix fun p rec =>\n    crimPaddedMex ((crimPaddedMoves p).attach.map\n      (fun q => rec q.val (crimPaddedMoveDecreases p q.val q.property))).toFinset",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "1. $\\operatorname{SG}(PS_n)=2$ if $n\\in\\{1,3\\}$.",
+      "id": "orders-one-and-three",
+      "lean_fragment": "if n = 1 ∨ n = 3 then 2",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "2. $\\operatorname{SG}(PS_n)=1$ if $n\\ge 6$ and $n$ is even.",
+      "id": "large-even-orders",
+      "lean_fragment": "else if 6 ≤ n ∧ n % 2 = 0 then 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "3. $\\operatorname{SG}(PS_n)=5$ if $n=5$.",
+      "id": "order-five",
+      "lean_fragment": "else if n = 5 then 5",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "4. $\\operatorname{SG}(PS_n)=3$ in every remaining case.",
+      "id": "remaining-orders",
+      "lean_fragment": "if n = 1 ∨ n = 3 then 2\n      else if 6 ≤ n ∧ n % 2 = 0 then 1\n      else if n = 5 then 5\n      else 3",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-6bff015e1c196c03fff5bf98e4297b2e74e504ac",
+  "reading": {
+    "en": {
+      "contribution": "The formal target constructs padded staircases as finite lists of positive row lengths, enumerates row and column deletions, and evaluates the least missing follower value by recursion on the cell count. It asserts the four value cases for every positive order, including order one.",
+      "credit": "Ina Bašić, Eric Gottlieb and Matjaž Krnc posed Conjecture 5 in the first arXiv version of their paper. Their Proposition 15 gives winning status and their Theorem 21 gives the value two at order one. A Trureturing certificate for the printed Conjecture 3 gives the value one at order six. The general formula remains without a complete solution in the reviewed evidence.",
+      "motivation": "The authors establish that every padded staircase is a winning CRIM position in Proposition 15 and then seek its exact normal-play Sprague–Grundy value. Conjecture 5 predicts how that value depends on the positive integer order.",
+      "statement": "For every integer $n\\ge 1$, let $PS_n$ be the padded staircase of order $n$. Conjecture 5 gives the following formula for its normal-play Sprague–Grundy value.\n\n1. $\\operatorname{SG}(PS_n)=2$ if $n\\in\\{1,3\\}$.\n2. $\\operatorname{SG}(PS_n)=1$ if $n\\ge 6$ and $n$ is even.\n3. $\\operatorname{SG}(PS_n)=5$ if $n=5$.\n4. $\\operatorname{SG}(PS_n)=3$ in every remaining case.",
+      "title": "Sprague–Grundy values of padded staircases in CRIM (Conjecture 5)"
+    },
+    "zh": {
+      "contribution": "形式化目标将补齐阶梯表示为正整数行长组成的有限列表，枚举删行和删列着法，并按总格数递归计算后继值集合的最小缺失非负整数。对每个正整数阶断言原猜想的四种数值情形，包含一阶边界。",
+      "credit": "猜想五由 Ina Bašić、Eric Gottlieb 和 Matjaž Krnc 在论文的 arXiv 第一版中提出。原文命题十五给出必胜结论，定理二十一给出一阶的值为二。Trureturing 关于猜想三印刷公式的否证证书计算出六阶的值为一。本次核对的材料尚无完整通用公式的解答。",
+      "motivation": "原作者在命题十五中证明每个补齐阶梯都是 CRIM 的必胜局面，随后在猜想五中给出正常玩法下精确的斯普拉格–格兰迪值猜想，说明其随正整数阶数变化的规律。",
+      "statement": "对每个整数 $n\\ge 1$，令 $PS_n$ 为 $n$ 阶补齐阶梯。猜想 5 断言其正常玩法下的 Sprague–Grundy 值满足下列公式。\n\n1. 若 $n\\in\\{1,3\\}$，则 $\\operatorname{SG}(PS_n)=2$。\n2. 若 $n\\ge 6$ 且 $n$ 为偶数，则 $\\operatorname{SG}(PS_n)=1$。\n3. 若 $n=5$，则 $\\operatorname{SG}(PS_n)=5$。\n4. 其余情形均有 $\\operatorname{SG}(PS_n)=3$。",
+      "title": "CRIM 补齐阶梯的 Sprague–Grundy 值（猜想 5）"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-030638-DE43-CrimConjectureFivePaddedStaircaseGrundyValues",
+  "review_scope": {
+    "boundary_cases": "Proposition 15 explicitly identifies the first padded staircase as two rows of length one. The positive domain excludes order zero. Orders two and four reach the default branch, order five its special branch, and order six the even branch.",
+    "correspondence": {
+      "conclusion": "The value is two at orders one and three, one at every even order of at least six, five at order five, and three in all other positive orders.",
+      "correspondence": "The frozen Lean position list, conjugate-row-conjugate deletion, finite-set mex, well-founded evaluation and nested conditional preserve the definitions and all four cases of the source.",
+      "definitions": "Section 2.2 on page 5 defines padded staircases. Section 2.3 on page 6 defines the ordinary game value and mex, and Section 3 on page 8 gives deletion of arbitrary rows and columns.",
+      "hypotheses": "The order is any positive integer. The positive row lengths in nonincreasing order follow from the explicit staircase construction, and all its legal followers retain this partition property.",
+      "reviewer": "site-review-6Xd1S2U8KkwFoNNKu_kfw0avSTEZuwbI_BsdZzIWlRg",
+      "scope": "This is the full independently numbered Conjecture 5. Question 3 asks about all rectairs, Conjecture 2 about square rectairs, Conjecture 3 about a different near-square family formula, and Conjecture 4 about ordinary staircases.",
+      "source_statement": "Conjecture 5 in Section 5 on page 18 of arXiv version one specifies normal-play Grundy values of padded staircases at every positive order."
+    },
+    "dependencies": "The only import is Mathlib. Cell-count descent and the mex cardinality bound support the recursive definition. The frozen evaluator acknowledges its adaptation from Trureturing. Source and target correspondence is established by this textual review, with elaboration reserved for the designated service.",
+    "domains": "Positive integer orders correspond bijectively to natural numbers at least one. Finite valid Young diagrams have nonincreasing positive row lengths, and normal-play Grundy values are natural numbers.",
+    "nonvacuity": "Each positive order yields a concrete nonempty partition and legal followers. Every branch is inhabited, and all positive orders are covered by the disjoint case conditions.",
+    "preparer": "site-publication-6bff015e1c196c03fff5bf98e4297b2e74e504ac",
+    "reviewer": "site-review-6Xd1S2U8KkwFoNNKu_kfw0avSTEZuwbI_BsdZzIWlRg",
+    "source_sha256": "bd15aa4fb1f7fcfbdc7343c469b0d82c3cb907f2baee7aa8455cba31c5ebfd11",
+    "target_digest": "c4c0b3fd5e9315f688955f167a7c251d0123c705a09f233963b33bf4f3fa2e19"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Ina Bašić",
+      "Eric Gottlieb",
+      "Matjaž Krnc"
+    ],
+    "locator": "Conjecture 5 in Section 5, on page 18 of both the paper and the PDF.",
+    "path": "README.md",
+    "prior_credit": "Bašić, Gottlieb and Krnc proposed the formula in Conjecture 5. Their Proposition 15 proves that each padded staircase is winning, and Theorem 21 gives the value for the two-cell column. A TrureTuring certificate computes the value of the sixth padded staircase in the proof refuting the large-order formula of Conjecture 3.",
+    "revision": "6bff015e1c196c03fff5bf98e4297b2e74e504ac",
+    "sha256": "bd15aa4fb1f7fcfbdc7343c469b0d82c3cb907f2baee7aa8455cba31c5ebfd11"
+  },
+  "source_digest": "bd15aa4fb1f7fcfbdc7343c469b0d82c3cb907f2baee7aa8455cba31c5ebfd11",
+  "sources": {
+    "README.md": {
+      "sha256": "bd15aa4fb1f7fcfbdc7343c469b0d82c3cb907f2baee7aa8455cba31c5ebfd11"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n-- CRIM evaluator adapted from TrureTuring, Apache-2.0.\n-- D5/S0/Certificates/Games/CrimGrundyRefutation.lean at 1161e97e2525bf5f234321685d4420c8c52f30a4, lines 46–158.\n\n/-- Row lengths. -/\nprivate abbrev crimPaddedPosition := List ℕ\n\n/-- Remove any positive row, preserving the order of all remaining rows. -/\nprivate def crimPaddedRowMoves (p : crimPaddedPosition) : List crimPaddedPosition :=\n  List.rec [] (fun n tail rest => (if n = 0 then [] else [tail]) ++ rest.map (n :: ·)) p\n\n/-- Number of cells in column j, with columns numbered from zero. -/\nprivate def crimPaddedHeight (p : crimPaddedPosition) : ℕ → ℕ :=\n  List.rec (fun _ => 0) (fun n _ rest j => (if j < n then 1 else 0) + rest j) p\n\n/-- Conjugation lists the positive column heights in increasing column order. -/\nprivate def crimPaddedConjugate (p : crimPaddedPosition) : crimPaddedPosition :=\n  ((List.range p.sum).map (crimPaddedHeight p)).filter (· != 0)\n\n/-- Row deletion and column deletion by conjugating before and after a row deletion. -/\nprivate def crimPaddedMoves (p : crimPaddedPosition) : List crimPaddedPosition :=\n  crimPaddedRowMoves p ++ (crimPaddedRowMoves (crimPaddedConjugate p)).map crimPaddedConjugate\n\nprivate def crimPaddedRowDecreases (p q : crimPaddedPosition) (h : q ∈ crimPaddedRowMoves p) : q.sum < p.sum := by\n  induction p generalizing q with\n  | nil => simp [crimPaddedRowMoves] at h\n  | cons n p ih =>\n    simp only [crimPaddedRowMoves, List.mem_append, List.mem_map] at h\n    rcases h with h | ⟨s, hs, rfl⟩\n    · split_ifs at h with hn\n      · simp at h\n      · simp only [List.mem_singleton] at h\n        subst q\n        simp only [List.sum_cons]\n        omega\n    · simpa using Nat.add_lt_add_left (ih s hs) n\n\nprivate def crimPaddedSumIndicator (w n : ℕ) (h : n ≤ w) :\n    ((List.range w).map (fun j => if j < n then 1 else 0)).sum = n := by\n  induction w with\n  | zero =>\n    have : n = 0 := by omega\n    subst n\n    simp\n  | succ w ih =>\n    rw [List.range_succ, List.map_append, List.sum_append]\n    simp only [List.map_singleton, List.sum_singleton]\n    by_cases hn : n ≤ w\n    · rw [ih hn, if_neg (by omega)]\n      omega\n    · have : n = w + 1 := by omega\n      subst n\n      have he : ((List.range w).map (fun j => if j < w + 1 then 1 else 0)) =\n          (List.range w).map (fun _ => 1) := by\n        apply List.map_congr_left\n        intro j hj\n        simp only [List.mem_range] at hj\n        simp [show j < w + 1 by omega]\n      rw [he]\n      simp\n\nprivate def crimPaddedSumHeights (p : crimPaddedPosition) (w : ℕ) (h : ∀ n ∈ p, n ≤ w) :\n    ((List.range w).map (crimPaddedHeight p)).sum = p.sum := by\n  induction p with\n  | nil => simp [crimPaddedHeight]\n  | cons n p ih =>\n    change ((List.range w).map (fun j => (if j < n then 1 else 0) + crimPaddedHeight p j)).sum =\n      n + p.sum\n    rw [List.sum_map_add, crimPaddedSumIndicator w n (h n (by simp)),\n      ih (fun x hx => h x (by simp [hx]))]\n\nprivate def crimPaddedSumNonzero (p : crimPaddedPosition) : (p.filter (· != 0)).sum = p.sum := by\n  induction p with\n  | nil => rfl\n  | cons n p ih =>\n    by_cases hn : n = 0 <;> simp [hn, ih]\n\nprivate def crimPaddedConjugateSum (p : crimPaddedPosition) : (crimPaddedConjugate p).sum = p.sum := by\n  rw [crimPaddedConjugate, crimPaddedSumNonzero]\n  exact crimPaddedSumHeights p p.sum (fun n hn => List.single_le_sum (fun x _ => Nat.zero_le x) n hn)\n\nprivate def crimPaddedMoveDecreases (p q : crimPaddedPosition) (h : q ∈ crimPaddedMoves p) : q.sum < p.sum := by\n  simp only [crimPaddedMoves, List.mem_append, List.mem_map] at h\n  rcases h with h | ⟨s, hs, rfl⟩\n  · exact crimPaddedRowDecreases p q h\n  · simpa [crimPaddedConjugateSum] using crimPaddedRowDecreases (crimPaddedConjugate p) s hs\n\nprivate def crimPaddedMissingNonempty (s : Finset ℕ) :\n    (Finset.range (s.card + 1) \\ s).Nonempty := by\n  apply Finset.sdiff_nonempty.mpr\n  intro h\n  have := Finset.card_le_card h\n  simp only [Finset.card_range] at this\n  omega\n\n/-- Least natural number absent from a finite set, using Mathlib finite minima. -/\nprivate def crimPaddedMex (s : Finset ℕ) : ℕ :=\n  (Finset.range (s.card + 1) \\ s).min' (crimPaddedMissingNonempty s)\n\n/-- Sprague–Grundy evaluation by well-founded recursion on the total cell count. -/\nprivate def crimPaddedGrundy : crimPaddedPosition → ℕ :=\n  (measure List.sum).wf.fix fun p rec =>\n    crimPaddedMex ((crimPaddedMoves p).attach.map\n      (fun q => rec q.val (crimPaddedMoveDecreases p q.val q.property))).toFinset\n\n/-- The descending positive staircase with its first row repeated. -/\nprivate def crimPaddedStaircase (n : ℕ) : crimPaddedPosition :=\n  n :: (List.range n).map (fun i => n - i)\n\n/-- Conjecture 5 from page 18 of the first arXiv version. -/\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 1 ≤ n →\n    crimPaddedGrundy (crimPaddedStaircase n) =\n      if n = 1 ∨ n = 3 then 2\n      else if 6 ≤ n ∧ n % 2 = 0 then 1\n      else if n = 5 then 5\n      else 3\n",
+    "state": "preparing",
+    "target_digest": "c4c0b3fd5e9315f688955f167a7c251d0123c705a09f233963b33bf4f3fa2e19"
+  },
+  "target_id": "proposition"
+}
