@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Order one is included by Proposition 15 and the first branch, while order zero lies outside the stated family.",
+      "clause": "positive-order-scope",
+      "conclusion": "The target states the positive assertion of Conjecture 5 as one equality at each admissible order.",
+      "definitions": "The padded staircase is constructed from its order, and the left side evaluates that partition by the normal-play Grundy function.",
+      "dependencies": "The local staircase and Grundy definitions supply the whole value being quantified, using Mathlib natural numbers.",
+      "hypotheses": "The single order hypothesis is at least one, as required by the family and the explicit order-one case in the conjecture.",
+      "nonvacuity": "The hypothesis has infinitely many inhabitants, including orders one through six and every greater natural number.",
+      "quantifiers": "Every integer order at least one occurs exactly once in the universal natural-number domain with its lower bound.",
+      "scope_and_credit": "Section 5, page 18 of arXiv version one explicitly labels this statement Conjecture 5 by Bašić, Gottlieb and Krnc.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At order one the tail is the singleton row of length one, giving two rows of length one as explicitly used in Proposition 15.",
+      "clause": "padded-staircase-definition",
+      "conclusion": "The list has the longest row twice, followed by all successive positive shorter rows, exactly as in Section 2.2.",
+      "definitions": "Mapping the order minus each index gives the positive row lengths in nonincreasing order from the order down to one.",
+      "dependencies": "The construction depends only on natural subtraction, list range, list mapping and cons, with no assumed game-theoretic result.",
+      "hypotheses": "The order is positive, so each generated row is positive and natural subtraction coincides with ordinary integer subtraction here.",
+      "nonvacuity": "Each positive order constructs a concrete Young diagram with the repeated longest row and at least two cells.",
+      "quantifiers": "For each positive order, List.range enumerates zero through the order minus one, and the outer cons repeats the first row.",
+      "scope_and_credit": "The family is defined by the original authors on page 5, and the proof on page 11 explicitly extends the notation to order one.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty list produces no row or column moves. A single row or column can be entirely removed in one legal move.",
+      "clause": "legal-crim-moves",
+      "conclusion": "The concatenation of row moves and conjugate-row-conjugate moves realizes exactly the legal followers described on page 8.",
+      "definitions": "The recursive row move list removes each chosen entry and keeps the remaining rows in order. Conjugation counts rows reaching each column and retains the positive heights.",
+      "dependencies": "Column indices up to the total number of cells cover every actual column, and filtering zero heights leaves exactly the conjugate.",
+      "hypotheses": "Starting from nonincreasing positive row lengths, row deletion preserves valid partitions and column deletion preserves them through conjugation.",
+      "nonvacuity": "Every nonempty valid partition has a row deletion, including each padded staircase in the quantified family.",
+      "quantifiers": "For every position reached from a padded staircase, the move list enumerates all choices of a positive row or column.",
+      "scope_and_credit": "Section 3, page 8 supplies the game rules, and the evaluator adapts the CRIM representation credited in the frozen Lean header.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For the empty partition the follower set is empty, its missing-number search contains zero, and the minimum therefore equals zero.",
+      "clause": "normal-play-mex",
+      "conclusion": "The finite minimum gives mex because a set with a given cardinality must omit a number among zero through that cardinality.",
+      "definitions": "The Grundy definition takes the minimum missing natural number among values up to the cardinality of the finite follower-value set.",
+      "dependencies": "The row-descent and conjugate-sum helpers justify well-founded recursion; Finset removes duplicate follower values and supplies the minimum.",
+      "hypotheses": "Each row move deletes a positive row. Conjugation preserves the cell count, so each column move strictly decreases that count as well.",
+      "nonvacuity": "The missing-number set is proved nonempty by the cardinality argument, and strict cell-count descent ensures evaluation terminates.",
+      "quantifiers": "The well-founded evaluation applies to each finite row list and recurses on every immediate legal follower.",
+      "scope_and_credit": "Section 2.3 distinguishes ordinary and misère Grundy values. This target uses the ordinary Sprague–Grundy value from the source.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Both orders qualify under the lower bound, and the order-one diagram is the two-cell column described in Proposition 15.",
+      "clause": "orders-one-and-three",
+      "conclusion": "The first branch of the piecewise expression has natural-number value two for both specified orders.",
+      "definitions": "The left side is the same normal-play Grundy evaluation of the padded staircase for each of these two orders.",
+      "dependencies": "The branch uses equality and disjunction on natural numbers and is evaluated by the initial conditional before the other branches.",
+      "hypotheses": "The disjunction of equality with one and equality with three is exactly the stated membership in the two-element set.",
+      "nonvacuity": "Orders one and three are concrete positive naturals, so this branch imposes two actual value obligations.",
+      "quantifiers": "Within the universally quantified positive orders the first branch applies precisely at orders one and three.",
+      "scope_and_credit": "Both exceptional values are stated in Conjecture 5. Theorem 21 already supplies the order-one value as the ordinary component of the Conway pair.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Order six is included at the threshold, while even orders two and four fall into the remaining-case branch.",
+      "clause": "large-even-orders",
+      "conclusion": "The second conditional assigns exactly the claimed Grundy value one to every even order at least six.",
+      "definitions": "Evenness is expressed by remainder zero on division by two, which is equivalent to ordinary evenness on positive integers.",
+      "dependencies": "The conditional uses the natural-number order and remainder operations from Mathlib, with the same Grundy evaluator throughout.",
+      "hypotheses": "Both the inclusive lower bound six and even parity must hold, and these orders exclude the preceding exceptional orders.",
+      "nonvacuity": "Orders six and eight satisfy the branch and arbitrarily large positive even orders continue to satisfy it.",
+      "quantifiers": "Every positive even order from six onward is included, with no upper bound on the natural-number variable.",
+      "scope_and_credit": "The fixed Trureturing Conjecture 3 certificate computes the sixth padded staircase value one. Conjecture 5 still asks for all these even orders.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Order five is tested before the default case, so the adjacent orders four and six follow their own specified cases.",
+      "clause": "order-five",
+      "conclusion": "The third conditional returns the value five, agreeing with the exceptional order-five equality in the source.",
+      "definitions": "The same padded staircase construction forms the order-five partition with two rows of length five and shorter rows down to one.",
+      "dependencies": "The branch requires only natural-number equality together with the prior two conditions and the common evaluator.",
+      "hypotheses": "Order five differs from one and three and does not satisfy the at-least-six even-order condition.",
+      "nonvacuity": "The natural number five satisfies the original positivity hypothesis and reaches this branch of the conditional.",
+      "quantifiers": "The universally quantified positive order is specialized to exactly the order five case for the third conditional.",
+      "scope_and_credit": "The exceptional value at order five is explicitly part of the independent Conjecture 5 on page 18 of the original paper.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Orders two, four and seven reach the final branch, whereas orders one, three, five and six reach the explicit branches.",
+      "clause": "remaining-orders",
+      "conclusion": "The final conditional value is three for every remaining order, completing the four-case equality of Conjecture 5.",
+      "definitions": "The remaining positive orders consist of orders two and four and all odd orders at least seven.",
+      "dependencies": "The nested conditional is total on natural numbers and uses the previously defined normal-play evaluator without further assumptions.",
+      "hypotheses": "The positive-domain hypothesis and failure of the preceding three pairwise disjoint predicates characterize the remaining cases exactly.",
+      "nonvacuity": "The remaining branch includes two and four as well as infinitely many odd orders, so it imposes genuine value obligations.",
+      "quantifiers": "Every admissible order outside the first three conditions reaches the final branch of the exhaustive nested conditional.",
+      "scope_and_credit": "The word otherwise in Conjecture 5 supplies this final branch. The wider Question 3 on all rectairs has its own independent scope.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "89a5264f5b82608335a38b94867fb6d44d65bf26b438001922f3ce3e0bc733d6",
+  "repository": "lean4human/L4H-20261211-030638-DE43-CrimConjectureFivePaddedStaircaseGrundyValues",
+  "reviewer_operation": "site-review-6Xd1S2U8KkwFoNNKu_kfw0avSTEZuwbI_BsdZzIWlRg",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The original paper by Ina Bašić, Eric Gottlieb and Matjaž Krnc states Conjecture 5 on page 18. Its four cases, the positive-order domain including the explicitly identified first padded staircase, the row and column deletion rules, and the ordinary mex evaluation are all accounted for by the anchored excerpts and Lean fragments. The English and Chinese publication content retains these statements. The paper gives winning status and some individual values, and the fixed Trureturing certificate refutes the different printed Conjecture 3 while calculating a single compatible instance of Conjecture 5. The latter remains an independently stated conjecture with its complete universal scope.",
+  "source_digest": "bd15aa4fb1f7fcfbdc7343c469b0d82c3cb907f2baee7aa8455cba31c5ebfd11",
+  "target_id": "proposition"
+}
