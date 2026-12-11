@@ -9,5 +9,35 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261211-030638-DE43-CrimConjectureFivePaddedStaircaseGrundyValues",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For every integer $n\\ge 1$, let $PS_n$ be the padded staircase of order $n$. Conjecture 5 gives the following formula for its normal-play Sprague–Grundy value.\n\n1. $\\operatorname{SG}(PS_n)=2$ if $n\\in\\{1,3\\}$.\n2. $\\operatorname{SG}(PS_n)=1$ if $n\\ge 6$ and $n$ is even.\n3. $\\operatorname{SG}(PS_n)=5$ if $n=5$.\n4. $\\operatorname{SG}(PS_n)=3$ in every remaining case.",
+          "title": "Sprague–Grundy values of padded staircases in CRIM (Conjecture 5)",
+          "value": "The formula predicts the exact normal-play value for every positive order of padded staircase, refining the known winning status of this family."
+        },
+        "zh": {
+          "statement": "对每个整数 $n\\ge 1$，令 $PS_n$ 为 $n$ 阶补齐阶梯。猜想 5 断言其正常玩法下的 Sprague–Grundy 值满足下列公式。\n\n1. 若 $n\\in\\{1,3\\}$，则 $\\operatorname{SG}(PS_n)=2$。\n2. 若 $n\\ge 6$ 且 $n$ 为偶数，则 $\\operatorname{SG}(PS_n)=1$。\n3. 若 $n=5$，则 $\\operatorname{SG}(PS_n)=5$。\n4. 其余情形均有 $\\operatorname{SG}(PS_n)=3$。",
+          "title": "CRIM 补齐阶梯的 Sprague–Grundy 值（猜想 5）",
+          "value": "该公式断言了每个正整数阶补齐阶梯的正常玩法精确值，将这族分拆的已知必胜结论细化为数值公式。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Ina Bašić",
+          "Eric Gottlieb",
+          "Matjaž Krnc"
+        ],
+        "locator": "Conjecture 5 in Section 5, on page 18 of both the paper and the PDF.",
+        "path": "README.md",
+        "prior_credit": "Bašić, Gottlieb and Krnc proposed the formula in Conjecture 5. Their Proposition 15 proves that each padded staircase is winning, and Theorem 21 gives the value for the two-cell column. A TrureTuring certificate computes the value of the sixth padded staircase in the proof refuting the large-order formula of Conjecture 3.",
+        "revision": "6bff015e1c196c03fff5bf98e4297b2e74e504ac",
+        "sha256": "bd15aa4fb1f7fcfbdc7343c469b0d82c3cb907f2baee7aa8455cba31c5ebfd11"
+      },
+      "state": "preparing",
+      "target_digest": "c4c0b3fd5e9315f688955f167a7c251d0123c705a09f233963b33bf4f3fa2e19"
+    }
+  }
 }
